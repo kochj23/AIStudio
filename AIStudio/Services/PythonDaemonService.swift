@@ -10,12 +10,18 @@ import Foundation
 
 /// Manages a Python subprocess for MLX inference.
 /// Communication via stdin/stdout JSON protocol (same pattern as MLX Code's mlx_daemon.py).
+/// A JSON object crossing the daemon actor's boundary. Built from JSONSerialization output and never mutated
+/// after it is created, so sharing it is safe.
+struct DaemonJSON: @unchecked Sendable {
+    let object: [String: Any]
+}
+
 actor PythonDaemonService {
     private var process: Process?
     private var stdin: FileHandle?
     private var stdout: FileHandle?
     private var isRunning: Bool = false
-    private var pendingCallbacks: [String: CheckedContinuation<[String: Any], Error>] = [:]
+    private var pendingCallbacks: [String: CheckedContinuation<DaemonJSON, Error>] = [:]
 
     private let pythonPath: String
     private let scriptPath: String
@@ -100,8 +106,9 @@ actor PythonDaemonService {
                     continue
                 }
 
+                let reply = DaemonJSON(object: json)
                 Task {
-                    await self.handleResponse(requestId: requestId, response: json)
+                    await self.handleResponse(requestId: requestId, response: reply)
                 }
             }
         }
@@ -136,7 +143,13 @@ actor PythonDaemonService {
 
     // MARK: - Request/Response
 
-    func sendRequest(command: String, params: [String: Any] = [:]) async throws -> [String: Any] {
+    /// Send one command; the reply JSON (or the daemon's error).
+    nonisolated func sendRequest(command: String, params: [String: Any] = [:]) async throws -> [String: Any] {
+        try await send(command: command, params: DaemonJSON(object: params)).object
+    }
+
+    private func send(command: String, params boxed: DaemonJSON) async throws -> DaemonJSON {
+        let params = boxed.object
         if !isRunning {
             try await start()
         }
@@ -165,10 +178,10 @@ actor PythonDaemonService {
 
     // MARK: - Private
 
-    private func handleResponse(requestId: String, response: [String: Any]) {
+    private func handleResponse(requestId: String, response: DaemonJSON) {
         guard let continuation = pendingCallbacks.removeValue(forKey: requestId) else { return }
 
-        if let error = response["error"] as? String {
+        if let error = response.object["error"] as? String {
             continuation.resume(throwing: BackendError.backendSpecific(error))
         } else {
             continuation.resume(returning: response)

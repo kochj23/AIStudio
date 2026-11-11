@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import NovaAIKit
 
 struct SettingsView: View {
     @EnvironmentObject var backendManager: BackendManager
@@ -34,12 +35,51 @@ struct SettingsView: View {
                     Label("Defaults", systemImage: "slider.horizontal.3")
                 }
 
-            LLMSettingsView()
+            NovaAISettingsView(ai: AppAI.shared,
+                               footer: "When AI is off or no backend answers, the Chat tab's built-in assistant answers the prompt templates (improve prompt, negative prompt, style transfer, describe image). Image, video and audio generation use their own backends (Backends tab).")
                 .tabItem {
-                    Label("LLM", systemImage: "brain.head.profile")
+                    Label("AI", systemImage: "brain.head.profile")
+                }
+
+            chatDefaults
+                .tabItem {
+                    Label("Chat", systemImage: "bubble.left.and.bubble.right")
                 }
         }
-        .frame(width: 580, height: 500)
+        .frame(width: 620, height: 560)
+    }
+
+    // MARK: - Chat Defaults
+
+    private var chatDefaults: some View {
+        Form {
+            Section("Chat Defaults") {
+                HStack {
+                    Text("Temperature")
+                    Spacer()
+                    TextField("", value: $settings.chatTemperature, format: .number)
+                        .frame(width: 60)
+                        .textFieldStyle(.roundedBorder)
+                }
+
+                HStack {
+                    Text("Max Tokens")
+                    Spacer()
+                    TextField("", value: $settings.chatMaxTokens, format: .number)
+                        .frame(width: 80)
+                        .textFieldStyle(.roundedBorder)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Default System Prompt")
+                    TextEditor(text: $settings.defaultSystemPrompt)
+                        .font(.system(size: 11))
+                        .frame(height: 80)
+                        .border(Color.secondary.opacity(0.3), width: 1)
+                }
+            }
+        }
+        .padding()
     }
 
     // MARK: - Output Settings

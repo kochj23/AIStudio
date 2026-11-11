@@ -7,17 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		055F5AC3428D91FC98A84069 /* NovaAIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5BF6E512C83578D55B471978 /* NovaAIKit */; };
 		1B127889B5B6FE588AEF8A27 /* RetryHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04773E4E74AE1EB56F9A4EC4 /* RetryHandlerTests.swift */; };
-		22FCF381464DBCFC1058CF76 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C9A5FD65203FDD9DB783FEC /* KeychainStore.swift */; };
 		24AA0C8A40C3540BB9F24CC6 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 79548E52AE5B823B694F144B /* Cocoa.framework */; };
 		3C950A2E6720290C42B8B489 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60890DC5625CB141C5BF1EFE /* ModelTests.swift */; };
 		406936BE42B8F947B01A003C /* SecurityUtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2E0ED38908F44A960A3645A /* SecurityUtilsTests.swift */; };
-		5DE1EA7F15BFC01B8296F26E /* OpenRouterProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E8F21B9104FD7E3492B2BC /* OpenRouterProvider.swift */; };
-		F00DF00DF00DF00DF00D0001 /* ModelRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DF00DF00DF00DF00D0002 /* ModelRegistry.swift */; };
-		F00DF00DF00DF00DF00D0003 /* LoadBalancerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00DF00DF00DF00DF00D0004 /* LoadBalancerTests.swift */; };
 		63EA5D57A991273E860A7E44 /* FileOrganizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9600634B6680A99EA542B857 /* FileOrganizerTests.swift */; };
-		73B1688AF99612323CD74920 /* OpenRouterFailoverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D1A0F1FCA4BC2B2D292284 /* OpenRouterFailoverTests.swift */; };
 		8E3E5A1287C1B3EE9D6147C9 /* SecureLoggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD66B4B80B5AEAE0A44F3149 /* SecureLoggerTests.swift */; };
+		939A106FA5E86F07961B7B60 /* AppAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08AE37164D95183D900E6600 /* AppAI.swift */; };
 		A100000000000000000001B1 /* AIStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* AIStudioApp.swift */; };
 		A100000000000000000002B1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* ContentView.swift */; };
 		A100000000000000000003B1 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* AppSettings.swift */; };
@@ -64,14 +61,10 @@
 		A100000000000000000032B1 /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000032 /* GalleryView.swift */; };
 		A100000000000000000033B1 /* GalleryGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000033 /* GalleryGridView.swift */; };
 		A100000000000000000034B1 /* MediaDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000034 /* MediaDetailView.swift */; };
-		A100000000000000000040B1 /* LLMBackendType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000040 /* LLMBackendType.swift */; };
 		A100000000000000000041B1 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000041 /* ChatMessage.swift */; };
-		A100000000000000000042B1 /* LLMBackendManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000042 /* LLMBackendManager.swift */; };
 		A100000000000000000043B1 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000043 /* ChatViewModel.swift */; };
 		A100000000000000000044B1 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000044 /* ChatView.swift */; };
 		A100000000000000000045B1 /* ChatMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000045 /* ChatMessageView.swift */; };
-		A100000000000000000046B1 /* LLMBackendStatusMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000046 /* LLMBackendStatusMenu.swift */; };
-		A100000000000000000047B1 /* LLMSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000047 /* LLMSettingsView.swift */; };
 		A100000000000000000050B1 /* WidgetDataSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000050 /* WidgetDataSync.swift */; };
 		A100000000000000000060B1 /* GenerationQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000060 /* GenerationQueue.swift */; };
 		A100000000000000000061B1 /* GenerationQueueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000061 /* GenerationQueueView.swift */; };
@@ -83,6 +76,7 @@
 		B5D5443EA992255537715997 /* HighValueCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 715ED8A71D15D7EAAB387C33 /* HighValueCoverageTests.swift */; };
 		BA497FE2EE833C14BDB75EB2 /* ImageUtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24EF472452F3A96664DE309 /* ImageUtilsTests.swift */; };
 		CC000000COMP0001000001B1 /* ComprehensiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC000000COMP000100000001 /* ComprehensiveTests.swift */; };
+		D6697039F7DDAFDE90C82CD1 /* AIKitAdoptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C25E4FDFC213C5497ADAEE6 /* AIKitAdoptionTests.swift */; };
 		PY00000000000000000001B1 /* aistudio_daemon.py in Resources */ = {isa = PBXBuildFile; fileRef = PY0000000000000000000001 /* aistudio_daemon.py */; };
 		PY00000000000000000002B1 /* mlx_image_gen.py in Resources */ = {isa = PBXBuildFile; fileRef = PY0000000000000000000002 /* mlx_image_gen.py */; };
 		PY00000000000000000003B1 /* mlx_tts.py in Resources */ = {isa = PBXBuildFile; fileRef = PY0000000000000000000003 /* mlx_tts.py */; };
@@ -130,13 +124,14 @@
 
 /* Begin PBXFileReference section */
 		04773E4E74AE1EB56F9A4EC4 /* RetryHandlerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIStudioTests/RetryHandlerTests.swift; sourceTree = SOURCE_ROOT; };
+		08AE37164D95183D900E6600 /* AppAI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppAI.swift; sourceTree = "<group>"; };
 		1BB6A73CB9F58AB78E13C6BA /* NovaAPIServer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NovaAPIServer.swift; sourceTree = "<group>"; };
 		4814E071A841DE299958E1C8 /* AIStudioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AIStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		60890DC5625CB141C5BF1EFE /* ModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIStudioTests/ModelTests.swift; sourceTree = SOURCE_ROOT; };
 		715ED8A71D15D7EAAB387C33 /* HighValueCoverageTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HighValueCoverageTests.swift; path = AIStudioTests/HighValueCoverageTests.swift; sourceTree = SOURCE_ROOT; };
 		79548E52AE5B823B694F144B /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
 		9600634B6680A99EA542B857 /* FileOrganizerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIStudioTests/FileOrganizerTests.swift; sourceTree = SOURCE_ROOT; };
-		9C9A5FD65203FDD9DB783FEC /* KeychainStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = KeychainStore.swift; path = AIStudio/Services/KeychainStore.swift; sourceTree = "<group>"; };
+		9C25E4FDFC213C5497ADAEE6 /* AIKitAdoptionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIKitAdoptionTests.swift; sourceTree = "<group>"; };
 		A10000000000000000000001 /* AIStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIStudioApp.swift; sourceTree = "<group>"; };
 		A10000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A10000000000000000000003 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
@@ -185,14 +180,10 @@
 		A10000000000000000000032 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
 		A10000000000000000000033 /* GalleryGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryGridView.swift; sourceTree = "<group>"; };
 		A10000000000000000000034 /* MediaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaDetailView.swift; sourceTree = "<group>"; };
-		A10000000000000000000040 /* LLMBackendType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBackendType.swift; sourceTree = "<group>"; };
 		A10000000000000000000041 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
-		A10000000000000000000042 /* LLMBackendManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBackendManager.swift; sourceTree = "<group>"; };
 		A10000000000000000000043 /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
 		A10000000000000000000044 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		A10000000000000000000045 /* ChatMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessageView.swift; sourceTree = "<group>"; };
-		A10000000000000000000046 /* LLMBackendStatusMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBackendStatusMenu.swift; sourceTree = "<group>"; };
-		A10000000000000000000047 /* LLMSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMSettingsView.swift; sourceTree = "<group>"; };
 		A10000000000000000000050 /* WidgetDataSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDataSync.swift; sourceTree = "<group>"; };
 		A10000000000000000000060 /* GenerationQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationQueue.swift; sourceTree = "<group>"; };
 		A10000000000000000000061 /* GenerationQueueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationQueueView.swift; sourceTree = "<group>"; };
@@ -201,14 +192,10 @@
 		A10000000000000000000064 /* ImageComparisonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageComparisonView.swift; sourceTree = "<group>"; };
 		A10000000000000000000065 /* PromptHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptHistoryView.swift; sourceTree = "<group>"; };
 		AB423CE0443E644F798590F7 /* AIStudioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AIStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		B0E8F21B9104FD7E3492B2BC /* OpenRouterProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OpenRouterProvider.swift; path = AIStudio/Services/OpenRouterProvider.swift; sourceTree = "<group>"; };
-		F00DF00DF00DF00DF00D0002 /* ModelRegistry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ModelRegistry.swift; path = AIStudio/Services/ModelRegistry.swift; sourceTree = "<group>"; };
-		F00DF00DF00DF00DF00D0004 /* LoadBalancerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LoadBalancerTests.swift; path = AIStudioTests/LoadBalancerTests.swift; sourceTree = "<group>"; };
 		B24EF472452F3A96664DE309 /* ImageUtilsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIStudioTests/ImageUtilsTests.swift; sourceTree = SOURCE_ROOT; };
 		BD66B4B80B5AEAE0A44F3149 /* SecureLoggerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIStudioTests/SecureLoggerTests.swift; sourceTree = SOURCE_ROOT; };
 		CC000000COMP000100000001 /* ComprehensiveTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIStudioTests/ComprehensiveTests.swift; sourceTree = SOURCE_ROOT; };
 		E2E0ED38908F44A960A3645A /* SecurityUtilsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIStudioTests/SecurityUtilsTests.swift; sourceTree = SOURCE_ROOT; };
-		F3D1A0F1FCA4BC2B2D292284 /* OpenRouterFailoverTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OpenRouterFailoverTests.swift; path = AIStudioTests/OpenRouterFailoverTests.swift; sourceTree = "<group>"; };
 		PY0000000000000000000001 /* aistudio_daemon.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = aistudio_daemon.py; sourceTree = "<group>"; };
 		PY0000000000000000000002 /* mlx_image_gen.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = mlx_image_gen.py; sourceTree = "<group>"; };
 		PY0000000000000000000003 /* mlx_tts.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = mlx_tts.py; sourceTree = "<group>"; };
@@ -236,6 +223,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				055F5AC3428D91FC98A84069 /* NovaAIKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,6 +245,15 @@
 			name = "OS X";
 			sourceTree = "<group>";
 		};
+		9C9ACA6C8AA6CF9AAB47C3F9 /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				08AE37164D95183D900E6600 /* AppAI.swift */,
+			);
+			name = AI;
+			path = AI;
+			sourceTree = "<group>";
+		};
 		C10000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
@@ -265,11 +262,6 @@
 				C1000000000000000000000E /* Products */,
 				ECE8A0DC992BFD856C893235 /* Frameworks */,
 				DBDFA31A569CF247BD9EC935 /* AIStudioTests */,
-				9C9A5FD65203FDD9DB783FEC /* KeychainStore.swift */,
-				B0E8F21B9104FD7E3492B2BC /* OpenRouterProvider.swift */,
-				F3D1A0F1FCA4BC2B2D292284 /* OpenRouterFailoverTests.swift */,
-				F00DF00DF00DF00DF00D0002 /* ModelRegistry.swift */,
-				F00DF00DF00DF00DF00D0004 /* LoadBalancerTests.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -287,6 +279,7 @@
 				A10000000000000000000019 /* AIStudio.entitlements */,
 				A1000000000000000000001A /* Assets.xcassets */,
 				1BB6A73CB9F58AB78E13C6BA /* NovaAPIServer.swift */,
+				9C9ACA6C8AA6CF9AAB47C3F9 /* AI */,
 			);
 			path = AIStudio;
 			sourceTree = "<group>";
@@ -299,7 +292,6 @@
 				A10000000000000000000005 /* GenerationResult.swift */,
 				A10000000000000000000006 /* BackendConfiguration.swift */,
 				A10000000000000000000007 /* MediaItem.swift */,
-				A10000000000000000000040 /* LLMBackendType.swift */,
 				A10000000000000000000041 /* ChatMessage.swift */,
 			);
 			path = Models;
@@ -318,7 +310,6 @@
 				A1000000000000000000000A /* BackendManager.swift */,
 				A10000000000000000000025 /* GalleryService.swift */,
 				A10000000000000000000026 /* MediaExportService.swift */,
-				A10000000000000000000042 /* LLMBackendManager.swift */,
 				A10000000000000000000050 /* WidgetDataSync.swift */,
 				A10000000000000000000060 /* GenerationQueue.swift */,
 				A10000000000000000000062 /* PromptHistory.swift */,
@@ -381,7 +372,6 @@
 			children = (
 				A10000000000000000000013 /* SettingsView.swift */,
 				A10000000000000000000014 /* BackendSettingsView.swift */,
-				A10000000000000000000047 /* LLMSettingsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -446,7 +436,6 @@
 			children = (
 				A10000000000000000000044 /* ChatView.swift */,
 				A10000000000000000000045 /* ChatMessageView.swift */,
-				A10000000000000000000046 /* LLMBackendStatusMenu.swift */,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -462,6 +451,7 @@
 				BD66B4B80B5AEAE0A44F3149 /* SecureLoggerTests.swift */,
 				E2E0ED38908F44A960A3645A /* SecurityUtilsTests.swift */,
 				715ED8A71D15D7EAAB387C33 /* HighValueCoverageTests.swift */,
+				9C25E4FDFC213C5497ADAEE6 /* AIKitAdoptionTests.swift */,
 			);
 			name = AIStudioTests;
 			path = AIStudioTests;
@@ -536,6 +526,9 @@
 				W1DGET1AIST_DEPEND12345 /* PBXTargetDependency */,
 			);
 			name = AIStudio;
+			packageProductDependencies = (
+				5BF6E512C83578D55B471978 /* NovaAIKit */,
+			);
 			productName = AIStudio;
 			productReference = A1000000000000000000001B /* AIStudio.app */;
 			productType = "com.apple.product-type.application";
@@ -584,6 +577,9 @@
 				Base,
 			);
 			mainGroup = C10000000000000000000001;
+			packageReferences = (
+				C3942BF28E12E1EA41BA2752 /* XCRemoteSwiftPackageReference "NovaAIKit" */,
+			);
 			productRefGroup = C1000000000000000000000E /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -641,8 +637,7 @@
 				8E3E5A1287C1B3EE9D6147C9 /* SecureLoggerTests.swift in Sources */,
 				406936BE42B8F947B01A003C /* SecurityUtilsTests.swift in Sources */,
 				B5D5443EA992255537715997 /* HighValueCoverageTests.swift in Sources */,
-				73B1688AF99612323CD74920 /* OpenRouterFailoverTests.swift in Sources */,
-				F00DF00DF00DF00DF00D0003 /* LoadBalancerTests.swift in Sources */,
+				D6697039F7DDAFDE90C82CD1 /* AIKitAdoptionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -695,14 +690,10 @@
 				A100000000000000000032B1 /* GalleryView.swift in Sources */,
 				A100000000000000000033B1 /* GalleryGridView.swift in Sources */,
 				A100000000000000000034B1 /* MediaDetailView.swift in Sources */,
-				A100000000000000000040B1 /* LLMBackendType.swift in Sources */,
 				A100000000000000000041B1 /* ChatMessage.swift in Sources */,
-				A100000000000000000042B1 /* LLMBackendManager.swift in Sources */,
 				A100000000000000000043B1 /* ChatViewModel.swift in Sources */,
 				A100000000000000000044B1 /* ChatView.swift in Sources */,
 				A100000000000000000045B1 /* ChatMessageView.swift in Sources */,
-				A100000000000000000046B1 /* LLMBackendStatusMenu.swift in Sources */,
-				A100000000000000000047B1 /* LLMSettingsView.swift in Sources */,
 				A100000000000000000050B1 /* WidgetDataSync.swift in Sources */,
 				A100000000000000000060B1 /* GenerationQueue.swift in Sources */,
 				A100000000000000000061B1 /* GenerationQueueView.swift in Sources */,
@@ -711,9 +702,7 @@
 				A100000000000000000064B1 /* ImageComparisonView.swift in Sources */,
 				A100000000000000000065B1 /* PromptHistoryView.swift in Sources */,
 				ABB7A45291E10567A991A726 /* NovaAPIServer.swift in Sources */,
-				22FCF381464DBCFC1058CF76 /* KeychainStore.swift in Sources */,
-				5DE1EA7F15BFC01B8296F26E /* OpenRouterProvider.swift in Sources */,
-				F00DF00DF00DF00DF00D0001 /* ModelRegistry.swift in Sources */,
+				939A106FA5E86F07961B7B60 /* AppAI.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -799,7 +788,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -810,7 +799,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.3.2;
+				MARKETING_VERSION = 2.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jkoch.aistudio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -829,7 +818,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = QRRCB8HB3W;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -840,7 +829,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.3.2;
+				MARKETING_VERSION = 2.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jkoch.aistudio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -974,7 +963,7 @@
 				CODE_SIGN_ENTITLEMENTS = "AIStudio Widget/AIStudio_Widget.entitlements";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "AIStudio Widget/Info.plist";
@@ -986,7 +975,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.3.2;
+				MARKETING_VERSION = 2.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jkoch.aistudio.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1004,7 +993,7 @@
 				CODE_SIGN_ENTITLEMENTS = "AIStudio Widget/AIStudio_Widget.entitlements";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "AIStudio Widget/Info.plist";
@@ -1016,7 +1005,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.3.2;
+				MARKETING_VERSION = 2.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jkoch.aistudio.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1066,6 +1055,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C3942BF28E12E1EA41BA2752 /* XCRemoteSwiftPackageReference "NovaAIKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kochj23/NovaAIKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5BF6E512C83578D55B471978 /* NovaAIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C3942BF28E12E1EA41BA2752 /* XCRemoteSwiftPackageReference "NovaAIKit" */;
+			productName = NovaAIKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E10000000000000000000007 /* Project object */;
 }

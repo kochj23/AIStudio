@@ -8,6 +8,7 @@
 
 import Foundation
 import Combine
+import NovaAIKit
 
 @MainActor
 class ChatViewModel: ObservableObject {
@@ -29,15 +30,15 @@ class ChatViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var statusMessage: String = ""
 
-    private weak var llmManager: LLMBackendManager?
+    private var ai: NovaAI?
     private var generationTask: Task<Void, Never>?
 
     var canSend: Bool {
         !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isGenerating
     }
 
-    func configure(with llmManager: LLMBackendManager) {
-        self.llmManager = llmManager
+    func configure(with ai: NovaAI) {
+        self.ai = ai
         let settings = AppSettings.shared
         temperature = settings.chatTemperature
         maxTokens = settings.chatMaxTokens
@@ -49,47 +50,53 @@ class ChatViewModel: ObservableObject {
     // MARK: - Send Message
 
     func sendMessage() {
-        guard canSend, let llmManager else { return }
+        guard canSend, let ai else { return }
 
         let sanitizedInput = SecurityUtils.sanitizePrompt(inputText)
+        let history = conversation.messages
         let userMessage = ChatMessage(role: .user, content: sanitizedInput)
         conversation.addMessage(userMessage)
-        let sentPrompt = inputText
         inputText = ""
         isGenerating = true
         streamingResponse = ""
         errorMessage = nil
         statusMessage = "Generating..."
 
+        let request = StudioChatAI.request(system: systemPrompt, history: history, prompt: sanitizedInput,
+                                           temperature: temperature, maxTokens: maxTokens)
         generationTask = Task {
-            do {
-                let stream = llmManager.generateStream(
-                    prompt: sanitizedInput,
-                    systemPrompt: systemPrompt,
-                    messages: conversation.messages,
-                    temperature: temperature,
-                    maxTokens: maxTokens
-                )
-
-                for try await chunk in stream {
-                    streamingResponse += chunk
-                }
-
-                let assistantMessage = ChatMessage(role: .assistant, content: streamingResponse)
-                conversation.addMessage(assistantMessage)
-                streamingResponse = ""
-                statusMessage = "Done"
-
-                logInfo("Chat response received", category: "Chat")
-            } catch is CancellationError {
-                statusMessage = "Cancelled"
-            } catch {
-                errorMessage = error.localizedDescription
-                statusMessage = "Failed"
-                logError("Chat generation failed: \(error.localizedDescription)", category: "Chat")
-            }
-
+            await run(request, prompt: sanitizedInput, ai: ai)
             isGenerating = false
+        }
+    }
+
+    /// Streams the reply; on AI off / every backend down / an invalid reply, answers with the built-in assistant.
+    func run(_ request: NovaAIRequest, prompt: String, ai: NovaAI) async {
+        do {
+            for try await chunk in ai.stream(request) {
+                streamingResponse += chunk
+            }
+            let reply = try StudioChatAI.validate(streamingResponse)
+            let label = ai.status.activeBackend.map { NovaAISource.ai(backend: $0, model: ai.status.activeModel ?? "").label }
+                ?? "AI"
+            conversation.addMessage(ChatMessage(role: .assistant, content: reply, source: label))
+            streamingResponse = ""
+            statusMessage = "Done · \(label)"
+            logInfo("Chat response received", category: "Chat")
+        } catch is CancellationError {
+            statusMessage = "Cancelled"
+        } catch {
+            guard !Task.isCancelled else { statusMessage = "Cancelled"; return }
+            let why = StudioChatAI.reason(for: error)
+            streamingResponse = ""
+            conversation.addMessage(ChatMessage(role: .assistant,
+                                                content: StudioChatAI.fallbackReply(for: prompt, reason: why),
+                                                source: NovaAISource.fallback(.disabled).label))
+            if (error as? NovaAIError) != .disabled {
+                errorMessage = error.localizedDescription
+            }
+            statusMessage = "Built-in reply (\(why))"
+            logError("Chat generation fell back to built-in: \(error.localizedDescription)", category: "Chat")
         }
     }
 
@@ -123,19 +130,9 @@ class ChatViewModel: ObservableObject {
 
     // MARK: - Prompt Templates
 
-    struct PromptTemplate: Identifiable {
-        let id = UUID()
-        let name: String
-        let prompt: String
-        let icon: String
-    }
+    typealias PromptTemplate = ChatPromptTemplate
 
-    static let promptTemplates: [PromptTemplate] = [
-        PromptTemplate(name: "Improve Prompt", prompt: "Improve this Stable Diffusion image generation prompt. Make it more detailed and effective:\n\n", icon: "wand.and.stars"),
-        PromptTemplate(name: "Negative Prompt", prompt: "Generate a comprehensive negative prompt for Stable Diffusion to avoid common artifacts:\n\n", icon: "minus.circle"),
-        PromptTemplate(name: "Describe Image", prompt: "Describe an image in rich detail suitable for use as an AI image generation prompt:\n\n", icon: "text.below.photo"),
-        PromptTemplate(name: "Style Transfer", prompt: "Rewrite this image prompt in a specific artistic style (e.g., oil painting, cyberpunk, watercolor):\n\n", icon: "paintpalette"),
-    ]
+    static let promptTemplates: [PromptTemplate] = StudioChatAI.templates
 
     func applyTemplate(_ template: PromptTemplate) {
         inputText = template.prompt

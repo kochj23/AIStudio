@@ -10,17 +10,17 @@
 import Foundation
 
 /// Configurable retry handler with exponential backoff
-struct RetryHandler {
+struct RetryHandler: Sendable {
     let maxAttempts: Int
     let baseDelay: TimeInterval
     let maxDelay: TimeInterval
-    let retryableErrors: (Error) -> Bool
+    let retryableErrors: @Sendable (Error) -> Bool
 
     init(
         maxAttempts: Int = 3,
         baseDelay: TimeInterval = 1.0,
         maxDelay: TimeInterval = 30.0,
-        retryableErrors: @escaping (Error) -> Bool = { _ in true }
+        retryableErrors: @escaping @Sendable (Error) -> Bool = { _ in true }
     ) {
         self.maxAttempts = maxAttempts
         self.baseDelay = baseDelay

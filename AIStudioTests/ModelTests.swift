@@ -8,6 +8,7 @@
 //
 
 import XCTest
+import NovaAIKit
 @testable import AIStudio
 
 final class ModelTests: XCTestCase {
@@ -99,41 +100,40 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(config.name, "Remote ComfyUI")
     }
 
-    // MARK: - LLMBackendType
+    // MARK: - Chat backends (NovaAIKit)
 
     func testLLMBackendTypeAllCases() {
-        XCTAssertEqual(LLMBackendType.allCases.count, 8)
+        XCTAssertEqual(NovaAIBackend.allCases.count, 9)
+        XCTAssertEqual(NovaAIBackend.selectable.first, .auto)
     }
 
     func testLLMBackendTypeDisplayNames() {
-        XCTAssertEqual(LLMBackendType.ollama.displayName, "Ollama")
-        XCTAssertEqual(LLMBackendType.mlx.displayName, "MLX Native")
-        XCTAssertEqual(LLMBackendType.tinyLLM.displayName, "TinyLLM")
-        XCTAssertEqual(LLMBackendType.tinyChat.displayName, "TinyChat")
-        XCTAssertEqual(LLMBackendType.openWebUI.displayName, "OpenWebUI")
-        XCTAssertEqual(LLMBackendType.auto.displayName, "Auto (Prefer Ollama)")
+        XCTAssertEqual(NovaAIBackend.ollama.displayName, "Ollama")
+        XCTAssertEqual(NovaAIBackend.tinyLLM.displayName, "TinyLLM")
+        XCTAssertEqual(NovaAIBackend.tinyChat.displayName, "TinyChat")
+        XCTAssertEqual(NovaAIBackend.openWebUI.displayName, "OpenWebUI")
+        XCTAssertEqual(NovaAIBackend.openRouter.displayName, "OpenRouter")
+        XCTAssertEqual(NovaAIBackend.auto.displayName, "Auto")
     }
 
     func testLLMBackendTypeDefaultURLs() {
-        XCTAssertEqual(LLMBackendType.ollama.defaultURL, "http://localhost:11434")
-        XCTAssertEqual(LLMBackendType.tinyLLM.defaultURL, "http://localhost:8000")
-        XCTAssertEqual(LLMBackendType.tinyChat.defaultURL, "http://localhost:8000")
-        XCTAssertEqual(LLMBackendType.openWebUI.defaultURL, "http://localhost:8080")
+        XCTAssertEqual(NovaAIBackend.ollama.defaultURL, "http://localhost:11434")
+        XCTAssertEqual(NovaAIBackend.tinyLLM.defaultURL, "http://localhost:8000")
+        XCTAssertEqual(NovaAIBackend.tinyChat.defaultURL, "http://localhost:8000")
+        XCTAssertEqual(NovaAIBackend.openWebUI.defaultURL, "http://localhost:8080")
+        XCTAssertEqual(NovaAIBackend.openRouter.defaultURL, "https://openrouter.ai/api/v1")
     }
 
-    func testLLMBackendTypeAttribution() {
-        XCTAssertNotNil(LLMBackendType.tinyLLM.attribution)
-        XCTAssertNotNil(LLMBackendType.tinyChat.attribution)
-        XCTAssertNotNil(LLMBackendType.openWebUI.attribution)
-        XCTAssertNil(LLMBackendType.ollama.attribution)
-        XCTAssertNil(LLMBackendType.mlx.attribution)
+    func testLLMBackendRawValuesMatchOldSettings() {
+        // AIStudio persisted these ids in AppSettingsJSON.activeLLMBackendType; the migration relies on them.
+        for raw in ["ollama", "mlx", "tinyllm", "tinychat", "openwebui", "openrouter", "novagateway", "auto"] {
+            XCTAssertNotNil(NovaAIBackend(rawValue: raw), raw)
+        }
     }
 
-    func testLLMBackendConfigurationInit() {
-        let config = LLMBackendConfiguration(type: .ollama)
-        XCTAssertEqual(config.type, .ollama)
-        XCTAssertEqual(config.url, "http://localhost:11434")
-        XCTAssertEqual(config.status, .disconnected)
+    func testLLMBackendAutoOrderIsLocalFirst() {
+        XCTAssertEqual(NovaAIBackend.autoOrder.first, .ollama)
+        XCTAssertFalse(NovaAIBackend.autoOrder.contains(.auto))
     }
 
     // MARK: - ChatMessage
@@ -322,20 +322,16 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(httpError.errorDescription!.contains("Not Found"))
     }
 
-    // MARK: - LLMError
+    // MARK: - AI errors (NovaAIKit)
 
     func testLLMErrorDescriptions() {
-        XCTAssertNotNil(LLMError.noBackendAvailable.errorDescription)
-        XCTAssertNotNil(LLMError.invalidURL.errorDescription)
-        XCTAssertNotNil(LLMError.invalidResponse.errorDescription)
-        XCTAssertNotNil(LLMError.httpError(500).errorDescription)
-        XCTAssertNotNil(LLMError.noResponse.errorDescription)
-        XCTAssertNotNil(LLMError.mlxNotAvailable.errorDescription)
+        let errors: [NovaAIError] = [.disabled, .noBackendAvailable, .invalidURL("x"), .badResponse,
+                                     .httpStatus(500), .emptyResponse, .timedOut, .missingKey(.openRouter)]
+        for e in errors { XCTAssertNotNil(e.errorDescription) }
     }
 
     func testLLMErrorHttpErrorContainsCode() {
-        let error = LLMError.httpError(429)
-        XCTAssertTrue(error.errorDescription!.contains("429"))
+        XCTAssertTrue(NovaAIError.httpStatus(429).errorDescription!.contains("429"))
     }
 
     // MARK: - PromptEntry

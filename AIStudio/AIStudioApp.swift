@@ -7,16 +7,20 @@
 //
 
 import SwiftUI
+import NovaAIKit
 
 @main
 struct AIStudioApp: App {
     @StateObject private var backendManager = BackendManager()
-    @StateObject private var llmBackendManager = LLMBackendManager()
+    @StateObject private var ai = AppAI.shared
     @StateObject private var settings = AppSettings.shared
     @StateObject private var generationQueue = GenerationQueue()
     @StateObject private var promptHistory = PromptHistory.shared
 
     init() {
+        // Touch AppAI first so the one-time import of the old LLM settings reads AppSettingsJSON before
+        // AppSettings rewrites it without those fields.
+        _ = AppAI.shared
         NovaAPIServer.shared.start()
     }
 
@@ -24,7 +28,7 @@ struct AIStudioApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(backendManager)
-                .environmentObject(llmBackendManager)
+                .environmentObject(ai)
                 .environmentObject(settings)
                 .environmentObject(generationQueue)
                 .environmentObject(promptHistory)
@@ -32,7 +36,7 @@ struct AIStudioApp: App {
                     generationQueue.configure(with: backendManager)
                     Task {
                         await backendManager.refreshAllBackends()
-                        await llmBackendManager.refreshAllBackends()
+                        await ai.refreshStatus()
                     }
                 }
                 .frame(minWidth: 900, minHeight: 600)
@@ -117,7 +121,7 @@ struct AIStudioApp: App {
         Settings {
             SettingsView()
                 .environmentObject(backendManager)
-                .environmentObject(llmBackendManager)
+                .environmentObject(ai)
                 .environmentObject(settings)
         }
     }

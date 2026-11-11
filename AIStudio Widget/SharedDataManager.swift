@@ -10,7 +10,7 @@ import Foundation
 import WidgetKit
 
 /// Reads widget data from the shared Application Support directory.
-class SharedDataManager {
+final class SharedDataManager: Sendable {
     static let shared = SharedDataManager()
 
     private let dataFileName = "widget_data.json"

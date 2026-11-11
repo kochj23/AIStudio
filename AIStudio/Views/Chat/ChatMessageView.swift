@@ -45,6 +45,12 @@ struct ChatMessageView: View {
                         .font(.body)
                 }
 
+                if let source = message.source {
+                    Text(source)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+
                 // Streaming indicator
                 if isStreaming {
                     HStack(spacing: 4) {

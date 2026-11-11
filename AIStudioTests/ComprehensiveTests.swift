@@ -9,6 +9,7 @@
 //
 
 import XCTest
+import NovaAIKit
 @testable import AIStudio
 
 // MARK: - Unit Tests
@@ -197,37 +198,38 @@ final class BackendConfigurationUnitTests: XCTestCase {
     }
 }
 
+/// The chat backends now come from NovaAIKit (`NovaAIBackend`); these pin AIStudio's view of them.
 final class LLMBackendTypeUnitTests: XCTestCase {
 
     // MARK: Test 22
     func testLLMBackendTypeAllCases() {
-        XCTAssertEqual(LLMBackendType.allCases.count, 8)
+        // auto, ollama, mlx, tinyllm, tinychat, openwebui, novagateway, openrouter, openai
+        XCTAssertEqual(NovaAIBackend.allCases.count, 9)
     }
 
     // MARK: Test 23
     func testLLMBackendTypeDefaultURLs() {
-        XCTAssertEqual(LLMBackendType.ollama.defaultURL, "http://localhost:11434")
-        XCTAssertEqual(LLMBackendType.tinyLLM.defaultURL, "http://localhost:8000")
-        XCTAssertEqual(LLMBackendType.openWebUI.defaultURL, "http://localhost:8080")
-        XCTAssertEqual(LLMBackendType.mlx.defaultURL, "")
-        XCTAssertEqual(LLMBackendType.auto.defaultURL, "")
+        XCTAssertEqual(NovaAIBackend.ollama.defaultURL, "http://localhost:11434")
+        XCTAssertEqual(NovaAIBackend.tinyLLM.defaultURL, "http://localhost:8000")
+        XCTAssertEqual(NovaAIBackend.openWebUI.defaultURL, "http://localhost:8080")
+        XCTAssertEqual(NovaAIBackend.novaGateway.defaultURL, "http://127.0.0.1:18792")
+        XCTAssertEqual(NovaAIBackend.auto.defaultURL, "")
     }
 
     // MARK: Test 24
-    func testLLMBackendTypeAttribution() {
-        XCTAssertNotNil(LLMBackendType.tinyLLM.attribution)
-        XCTAssertNotNil(LLMBackendType.tinyChat.attribution)
-        XCTAssertNotNil(LLMBackendType.openWebUI.attribution)
-        XCTAssertNil(LLMBackendType.ollama.attribution)
-        XCTAssertNil(LLMBackendType.mlx.attribution)
+    func testLLMBackendKeyedBackendsAreHTTPS() {
+        for b in NovaAIBackend.allCases where b.requiresKey {
+            XCTAssertTrue(b.defaultURL.hasPrefix("https://"), "\(b) must default to https")
+        }
+        XCTAssertFalse(NovaAIBackend.ollama.requiresKey)
     }
 
     // MARK: Test 25
-    func testLLMBackendConfigurationInit() {
-        let config = LLMBackendConfiguration(type: .ollama)
-        XCTAssertEqual(config.type, .ollama)
-        XCTAssertEqual(config.url, "http://localhost:11434")
-        XCTAssertEqual(config.status, .disconnected)
+    func testLLMBackendLegacyNamesMap() {
+        XCTAssertEqual(NovaAIBackend(legacyName: "MLX Native"), .mlx)
+        XCTAssertEqual(NovaAIBackend(legacyName: "OpenRouter (Frontier Models)"), .openRouter)
+        XCTAssertEqual(NovaAIBackend(legacyName: "Auto (Prefer Ollama)"), .auto)
+        XCTAssertEqual(NovaAIBackend(legacyName: "novagateway"), .novaGateway)
     }
 }
 
@@ -609,8 +611,8 @@ final class AIStudioFrameTests: XCTestCase {
 
     // MARK: Test 67 - LLM Backend Type Icons
     func testLLMBackendTypeIcons() {
-        for backendType in LLMBackendType.allCases {
-            XCTAssertFalse(backendType.icon.isEmpty, "\(backendType) should have an icon")
+        for backendType in NovaAIBackend.allCases {
+            XCTAssertFalse(backendType.symbolName.isEmpty, "\(backendType) should have an icon")
         }
     }
 

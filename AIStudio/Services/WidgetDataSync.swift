@@ -8,9 +8,10 @@
 
 import Foundation
 import WidgetKit
+import NovaAIKit
 
 /// Syncs main app state to the widget via shared Application Support directory.
-class WidgetDataSyncService {
+final class WidgetDataSyncService: Sendable {
     static let shared = WidgetDataSyncService()
 
     private let dataFileName = "widget_data.json"
@@ -37,7 +38,7 @@ class WidgetDataSyncService {
     @MainActor
     func syncFromAppState(
         backendManager: BackendManager,
-        llmBackendManager: LLMBackendManager,
+        ai: NovaAI,
         lastGenerationType: String? = nil,
         totalGenerations: Int = 0
     ) {
@@ -51,22 +52,22 @@ class WidgetDataSyncService {
             data.imageBackendConnected = false
         }
 
-        // LLM backend info
-        if let resolvedLLM = llmBackendManager.resolvedBackend {
-            data.llmBackendName = resolvedLLM.displayName
+        // AI (chat) backend info
+        if ai.status.isReachable, let active = ai.status.activeBackend {
+            data.llmBackendName = active.displayName
             data.llmBackendConnected = true
+            data.ollamaModel = ai.status.activeModel
         } else {
-            data.llmBackendName = nil
+            data.llmBackendName = ai.isEnabled ? nil : "AI off"
             data.llmBackendConnected = false
+            data.ollamaModel = nil
         }
 
-        data.ollamaModel = llmBackendManager.selectedOllamaModel.isEmpty ? nil : llmBackendManager.selectedOllamaModel
-
-        // Count all backends
+        // Count all backends (image backends + the AI backends probed by NovaAIKit)
         let imageOnline = backendManager.backends.values.filter { $0.status == .connected }.count
-        let llmOnline = llmBackendManager.backends.values.filter { $0.status == .connected }.count
-        data.backendsOnline = imageOnline + llmOnline
-        data.backendsTotal = backendManager.backends.count + llmBackendManager.backends.count
+        let aiOnline = ai.status.reachability.values.filter { $0 }.count
+        data.backendsOnline = imageOnline + aiOnline
+        data.backendsTotal = backendManager.backends.count + max(ai.status.reachability.count, 1)
 
         data.lastGenerationType = lastGenerationType
         if lastGenerationType != nil {

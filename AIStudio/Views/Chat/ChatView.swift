@@ -7,10 +7,11 @@
 //
 
 import SwiftUI
+import NovaAIKit
 
 /// Main chat tab view with HSplitView: controls left, conversation right.
 struct ChatView: View {
-    @EnvironmentObject var llmManager: LLMBackendManager
+    @ObservedObject private var ai = AppAI.shared
     @StateObject private var viewModel = ChatViewModel()
 
     var body: some View {
@@ -18,7 +19,18 @@ struct ChatView: View {
             // MARK: - Left Panel: Controls
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    LLMBackendStatusMenu()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("AI")
+                            .font(.headline)
+                        NovaAIStatusIndicator(ai: ai)
+                        Toggle("Use AI", isOn: $ai.isEnabled)
+                            .font(.caption)
+                        Text(ai.isEnabled
+                             ? "Backend and model: Settings > AI. If every backend is down, the built-in assistant answers."
+                             : "AI is off: the built-in assistant answers the prompt templates.")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
 
                     Divider()
 
@@ -151,14 +163,14 @@ struct ChatView: View {
                         }
                         .padding()
                     }
-                    .onChange(of: viewModel.conversation.messages.count) { _ in
+                    .onChange(of: viewModel.conversation.messages.count) {
                         if let lastId = viewModel.conversation.messages.last?.id {
                             withAnimation {
                                 proxy.scrollTo(lastId, anchor: .bottom)
                             }
                         }
                     }
-                    .onChange(of: viewModel.streamingResponse) { _ in
+                    .onChange(of: viewModel.streamingResponse) {
                         withAnimation {
                             proxy.scrollTo("streaming", anchor: .bottom)
                         }
@@ -241,7 +253,7 @@ struct ChatView: View {
             .frame(minWidth: 400)
         }
         .onAppear {
-            viewModel.configure(with: llmManager)
+            viewModel.configure(with: ai)
         }
     }
 }

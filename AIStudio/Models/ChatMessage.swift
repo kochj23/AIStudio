@@ -21,12 +21,15 @@ struct ChatMessage: Identifiable, Codable, Sendable {
     let role: ChatRole
     var content: String
     let timestamp: Date
+    /// Where an assistant reply came from: "AI · Ollama (qwen3:8b)" or "Built-in". nil for user turns.
+    var source: String?
 
-    init(role: ChatRole, content: String) {
+    init(role: ChatRole, content: String, source: String? = nil) {
         self.id = UUID()
         self.role = role
         self.content = content
         self.timestamp = Date()
+        self.source = source
     }
 }
 
