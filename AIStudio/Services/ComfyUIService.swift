@@ -489,6 +489,22 @@ actor ComfyUIService: ImageBackendProtocol {
         return (frames, seed)
     }
 
+    // MARK: - Inpaint / Outpaint
+
+    /// Regenerates the white area of `mask` (same pixel size as `image`) and any outpaint padding.
+    func inpaint(_ request: InpaintRequest, image: Data, mask: Data) async throws -> (images: [GeneratedImage], seed: Int) {
+        let r = request.normalized()
+        let checkpoints = try await options(node: "CheckpointLoaderSimple", input: "ckpt_name")
+        guard checkpoints.contains(r.checkpoint) else {
+            throw BackendError.backendSpecific("Checkpoint \(r.checkpoint) is not installed in ComfyUI.")
+        }
+        let imageName = try await upload(image, prefix: "inpaint_image")
+        let maskName = try await upload(mask, prefix: "inpaint_mask")
+        let seed = r.seed < 0 ? Int.random(in: 0...Int(Int32.max)) : r.seed
+        let images = try await execute(workflow: InpaintWorkflow.build(r, imageName: imageName, maskName: maskName, seed: seed), timeout: 900)
+        return (images, seed)
+    }
+
     // MARK: - ControlNet Support
 
     /// List available ControlNet models from ComfyUI
