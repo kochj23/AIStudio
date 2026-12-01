@@ -29,9 +29,9 @@ Written by Jordan Koch ([@kochj23](https://github.com/kochj23)).
 
 A narrated tour of AI Studio (Nova's AI voice; all data on screen is synthetic sample data).
 
-**[AI Studio: local AI images, chat and audio on a Mac](https://www.youtube.com/watch?v=J-HNdIBNbUc)**
+**[AI Studio 2.6: inpainting and image-to-video on your Mac](https://www.youtube.com/watch?v=l_FSBGiCgR4)**
 
-<a href="https://www.youtube.com/watch?v=J-HNdIBNbUc"><img src="https://img.youtube.com/vi/J-HNdIBNbUc/hqdefault.jpg" width="640" alt="AI Studio: local AI images, chat and audio on a Mac"></a>
+<a href="https://www.youtube.com/watch?v=l_FSBGiCgR4"><img src="https://img.youtube.com/vi/l_FSBGiCgR4/hqdefault.jpg" width="640" alt="AI Studio 2.6: inpainting and image-to-video on your Mac"></a>
 
 <!-- watch-it-play:end -->
 
