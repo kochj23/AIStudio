@@ -26,6 +26,7 @@ class VideoGenerationViewModel: ObservableObject {
     enum Mode: String, CaseIterable, Identifiable {
         case textToVideo = "Text → Video (AnimateDiff)"
         case imageToVideo = "Image → Video (LTX-Video)"
+        case story = "Narrated Slideshow"
         var id: String { rawValue }
     }
     @Published var mode: Mode = .textToVideo

@@ -14,6 +14,25 @@ struct VideoGenerationView: View {
     @StateObject private var viewModel = VideoGenerationViewModel()
 
     var body: some View {
+        if viewModel.mode == .story {
+            VStack(spacing: 0) {
+                modePicker.padding(8)
+                StoryChainView()
+            }
+        } else {
+            generator
+        }
+    }
+
+    private var modePicker: some View {
+        Picker("Mode", selection: $viewModel.mode) {
+            ForEach(VideoGenerationViewModel.Mode.allCases) { Text($0.rawValue).tag($0) }
+        }
+        .labelsHidden()
+        .frame(maxWidth: 320)
+    }
+
+    private var generator: some View {
         HSplitView {
             // Controls
             ScrollView {
@@ -21,10 +40,7 @@ struct VideoGenerationView: View {
                     Text("Video Generation")
                         .font(.headline)
 
-                    Picker("Mode", selection: $viewModel.mode) {
-                        ForEach(VideoGenerationViewModel.Mode.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .labelsHidden()
+                    modePicker
 
                     Text(viewModel.mode == .textToVideo
                          ? "Requires ComfyUI with AnimateDiff"

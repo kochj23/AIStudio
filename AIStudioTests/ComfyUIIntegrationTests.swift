@@ -7,6 +7,7 @@
 //  Inpaint and outpaint use sd_xl_base_1.0; image-to-video needs ltx-video-2b-v0.9.5 + t5xxl_fp16.
 //
 
+import AVFoundation
 import XCTest
 @testable import AIStudio
 
@@ -95,5 +96,34 @@ final class ComfyUIIntegrationTests: XCTestCase {
         XCTAssertTrue(missing.isEmpty, "\(missing)")
         let images = try await comfy.execute(workflow: WorkflowSanitizer.fill(validated, prompt: "a lighthouse at dusk", negative: "blurry", seed: 5))
         XCTAssertEqual(images.count, 1)
+    }
+
+    func testNarratedSlideshowEndToEnd() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("story-e2e-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let scenes = StoryScript.parse("""
+        The lighthouse wakes before the town. | a lighthouse at dawn, soft mist, watercolor
+        Boats slip out past the harbour wall. | fishing boats leaving a stone harbour, morning light
+        """)
+        XCTAssertEqual(scenes.count, 2)
+        let started = Date()
+        var slides: [Slide] = []
+        for (i, scene) in scenes.enumerated() {
+            let result = try await comfy.textToImage(ImageGenerationRequest(prompt: scene.imagePrompt, steps: 10, width: 1024, height: 576, seed: i))
+            let image = dir.appendingPathComponent("s\(i).png")
+            try XCTUnwrap(result.images.first).imageData.write(to: image)
+            let voice = try await Narrator.systemVoice(scene.narration, to: dir.appendingPathComponent("v\(i).caf"))
+            slides.append(Slide(image: image, narration: voice))
+        }
+        let out = try await SlideshowAssembler.assemble(slides, music: nil, to: dir.appendingPathComponent("story.mp4"))
+        let asset = AVURLAsset(url: out)
+        let seconds = try await asset.load(.duration).seconds
+        print("STORY-E2E \(String(format: "%.1f", Date().timeIntervalSince(started)))s -> \(String(format: "%.1f", seconds))s video")
+        XCTAssertGreaterThan(seconds, 3)
+        let video = try await asset.loadTracks(withMediaType: .video)
+        let audio = try await asset.loadTracks(withMediaType: .audio)
+        XCTAssertEqual(video.count, 1)
+        XCTAssertFalse(audio.isEmpty)
     }
 }
