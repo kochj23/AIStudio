@@ -14,7 +14,7 @@ struct AIStudioApp: App {
     @StateObject private var backendManager = BackendManager()
     @StateObject private var ai = AppAI.shared
     @StateObject private var settings = AppSettings.shared
-    @StateObject private var generationQueue = GenerationQueue()
+    @StateObject private var generationQueue = GenerationQueue(storageURL: GenerationQueue.defaultStorageURL)
     @StateObject private var promptHistory = PromptHistory.shared
 
     init() {

@@ -53,6 +53,13 @@ struct GenerationQueueView: View {
                 Spacer()
             }
 
+            if let start = queue.scheduledStart {
+                Label("Starts \(start.formatted(date: .abbreviated, time: .shortened))", systemImage: "moon.zzz")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             // Control buttons
             HStack(spacing: 8) {
                 if queue.isPaused {
@@ -164,7 +171,7 @@ struct GenerationQueueView: View {
                     .lineLimit(2)
 
                 HStack(spacing: 8) {
-                    Text(item.type.rawValue)
+                    Text(item.label ?? item.type.rawValue)
                         .font(.caption2)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -217,7 +224,7 @@ struct GenerationQueueView: View {
                     .lineLimit(2)
 
                 HStack(spacing: 8) {
-                    Text(item.type.rawValue)
+                    Text(item.label ?? item.type.rawValue)
                         .font(.caption2)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)

@@ -17,6 +17,7 @@ struct ImageGenerationView: View {
     @StateObject private var viewModel = ImageGenerationViewModel()
 
     @State private var showingQueue = false
+    @State private var showingBatch = false
     @State private var showingHistory = false
     @State private var showingComparison = false
     @State private var dropTargeted = false
@@ -87,6 +88,13 @@ struct ImageGenerationView: View {
                             }
                             .disabled(!viewModel.canGenerate)
                             .help("Add to generation queue (⇧⌘Q)")
+
+                            Button {
+                                showingBatch = true
+                            } label: {
+                                Label("Batch…", systemImage: "square.grid.3x3")
+                            }
+                            .help("Prompt × seed × model grids, saved ComfyUI workflows, overnight runs")
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -193,6 +201,10 @@ struct ImageGenerationView: View {
         .sheet(isPresented: $showingQueue) {
             GenerationQueueView(queue: generationQueue)
                 .frame(minWidth: 500, minHeight: 400)
+        }
+        .sheet(isPresented: $showingBatch) {
+            BatchView(viewModel: viewModel, queue: generationQueue) { showingBatch = false; showingQueue = true }
+                .frame(minWidth: 620, minHeight: 560)
         }
         .sheet(isPresented: $showingHistory) {
             PromptHistoryView(history: promptHistory) { entry in

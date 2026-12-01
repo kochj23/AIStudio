@@ -51,6 +51,8 @@ struct GenerationMetadata: Codable, Sendable {
     let seed: Int
     let backendName: String
     let generationTime: TimeInterval
+    /// Checkpoint / model the image was made with, when known (older metadata files don't have it).
+    var model: String? = nil
 
     var formattedTime: String {
         String(format: "%.1fs", generationTime)
