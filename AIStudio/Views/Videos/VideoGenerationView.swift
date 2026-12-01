@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct VideoGenerationView: View {
     @EnvironmentObject var backendManager: BackendManager
@@ -20,9 +21,38 @@ struct VideoGenerationView: View {
                     Text("Video Generation")
                         .font(.headline)
 
-                    Text("Requires ComfyUI with AnimateDiff")
+                    Picker("Mode", selection: $viewModel.mode) {
+                        ForEach(VideoGenerationViewModel.Mode.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .labelsHidden()
+
+                    Text(viewModel.mode == .textToVideo
+                         ? "Requires ComfyUI with AnimateDiff"
+                         : "Requires ComfyUI with an LTX-Video checkpoint and the T5-XXL text encoder")
                         .font(.caption)
                         .foregroundColor(.secondary)
+
+                    if viewModel.mode == .imageToVideo {
+                        HStack {
+                            if let url = viewModel.startImageURL, let image = NSImage(contentsOf: url) {
+                                Image(nsImage: image).resizable().scaledToFit().frame(height: 80)
+                            }
+                            Button(viewModel.startImageURL == nil ? "Choose Start Image..." : "Change...") {
+                                let panel = NSOpenPanel()
+                                panel.allowedContentTypes = [.png, .jpeg]
+                                if panel.runModal() == .OK { viewModel.startImageURL = panel.url }
+                            }
+                        }
+                        HStack {
+                            Text("Frames").frame(width: 70, alignment: .leading)
+                            Stepper("\(viewModel.ltxFrames)", value: $viewModel.ltxFrames, in: 9...257, step: 8)
+                        }
+                        HStack {
+                            Text("Image hold").frame(width: 70, alignment: .leading)
+                            Slider(value: $viewModel.imageStrength, in: 0...1)
+                            Text(String(format: "%.2f", viewModel.imageStrength)).frame(width: 36).monospacedDigit()
+                        }
+                    }
 
                     Divider()
 
@@ -51,10 +81,12 @@ struct VideoGenerationView: View {
                         Text("Parameters")
                             .font(.subheadline)
 
-                        HStack {
-                            Text("Frames")
-                                .frame(width: 70, alignment: .leading)
-                            Stepper("\(viewModel.frameCount)", value: $viewModel.frameCount, in: 4...64, step: 4)
+                        if viewModel.mode == .textToVideo {
+                            HStack {
+                                Text("Frames")
+                                    .frame(width: 70, alignment: .leading)
+                                Stepper("\(viewModel.frameCount)", value: $viewModel.frameCount, in: 4...64, step: 4)
+                            }
                         }
 
                         HStack {

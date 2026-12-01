@@ -23,6 +23,17 @@ class VideoGenerationViewModel: ObservableObject {
     @Published var height: Int = 512
     @Published var seed: Int = -1
 
+    enum Mode: String, CaseIterable, Identifiable {
+        case textToVideo = "Text → Video (AnimateDiff)"
+        case imageToVideo = "Image → Video (LTX-Video)"
+        var id: String { rawValue }
+    }
+    @Published var mode: Mode = .textToVideo
+    /// Start frame for image-to-video (a gallery image or any PNG/JPEG the user picks).
+    @Published var startImageURL: URL?
+    @Published var ltxFrames: Int = 97
+    @Published var imageStrength: Double = 1.0
+
     @Published var isGenerating: Bool = false
     @Published var progress: Double = 0.0
     @Published var statusMessage: String = ""
@@ -35,6 +46,7 @@ class VideoGenerationViewModel: ObservableObject {
 
     var canGenerate: Bool {
         !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isGenerating
+            && (mode == .textToVideo || startImageURL != nil)
     }
 
     func configure(with backendManager: BackendManager) {
@@ -55,6 +67,11 @@ class VideoGenerationViewModel: ObservableObject {
         progress = 0.0
         errorMessage = nil
         statusMessage = "Generating video..."
+
+        if mode == .imageToVideo {
+            generationTask = Task { await runImageToVideo() }
+            return
+        }
 
         generationTask = Task {
             do {
@@ -111,6 +128,39 @@ class VideoGenerationViewModel: ObservableObject {
         generationTask = nil
         isGenerating = false
         statusMessage = "Cancelled"
+    }
+
+    /// The LTX-Video request for the current settings (exposed for tests).
+    var ltxRequest: LTXVideoRequest {
+        LTXVideoRequest(prompt: prompt,
+                        negativePrompt: negativePrompt.isEmpty ? LTXVideoRequest(prompt: "").negativePrompt : negativePrompt,
+                        width: width, height: height, frames: ltxFrames, fps: fps, steps: steps,
+                        cfg: cfgScale, seed: seed, imageStrength: imageStrength).normalized()
+    }
+
+    private func runImageToVideo() async {
+        do {
+            guard let url = startImageURL else { throw BackendError.invalidImageData }
+            let data = try Data(contentsOf: url)
+            guard ImageUtils.validateImageData(data) else { throw BackendError.invalidImageData }
+            let comfy = ComfyUIService(baseURL: AppSettings.shared.comfyUIURL)
+            let request = ltxRequest
+            statusMessage = "Running LTX-Video (\(request.frames) frames at \(request.width)×\(request.height))..."
+            let started = Date()
+            let result = try await comfy.imageToVideo(request, image: data)
+            guard !result.frames.isEmpty else { throw BackendError.noImagesReturned }
+            statusMessage = "Combining \(result.frames.count) frames into video..."
+            generatedVideoURL = try await combineFramesToVideo(result.frames)
+            statusMessage = String(format: "Video generated (%d frames, seed %d, %.0fs)", result.frames.count, result.seed, Date().timeIntervalSince(started))
+            logInfo("LTX image-to-video: \(result.frames.count) frames", category: "VideoGen")
+        } catch is CancellationError {
+            statusMessage = "Cancelled"
+        } catch {
+            errorMessage = error.localizedDescription
+            statusMessage = "Failed"
+            logError("Image-to-video failed: \(error.localizedDescription)", category: "VideoGen")
+        }
+        isGenerating = false
     }
 
     // MARK: - Private
