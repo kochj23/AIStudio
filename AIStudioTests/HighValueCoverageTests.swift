@@ -40,14 +40,15 @@ final class GenerationQueueLogicTests: XCTestCase {
         XCTAssertFalse(queue.isProcessing, "Paused queue must not auto-start processing")
     }
 
-    func testEnqueueEnforcesFiftyItemCap() {
+    func testEnqueueEnforcesItemCap() {
         let queue = makePausedQueue()
+        XCTAssertEqual(queue.maxQueueSize, 500, "big enough for an overnight grid")
         for i in 0..<queue.maxQueueSize {
             XCTAssertTrue(queue.enqueue(prompt: "item \(i)"), "First \(queue.maxQueueSize) must be accepted")
         }
-        XCTAssertEqual(queue.queue.count, 50)
-        XCTAssertFalse(queue.enqueue(prompt: "overflow"), "51st item must be rejected")
-        XCTAssertEqual(queue.queue.count, 50, "Queue must not grow past cap")
+        XCTAssertEqual(queue.queue.count, 500)
+        XCTAssertFalse(queue.enqueue(prompt: "overflow"), "501st item must be rejected")
+        XCTAssertEqual(queue.queue.count, 500, "Queue must not grow past cap")
     }
 
     func testRemoveOnlyAffectsPendingItems() {
