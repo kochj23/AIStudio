@@ -13,6 +13,7 @@ struct MediaDetailView: View {
     let item: MediaItem
     let onDelete: () -> Void
     let onReveal: () -> Void
+    var onFindSimilar: (() -> Void)? = nil
 
     @State private var showDeleteConfirm = false
     @State private var showInpaint = false
@@ -56,6 +57,12 @@ struct MediaDetailView: View {
                     HStack {
                         Button(action: onReveal) {
                             Label("Reveal", systemImage: "folder")
+                        }
+
+                        if item.type == .image, let onFindSimilar {
+                            Button(action: onFindSimilar) {
+                                Label("Find Similar", systemImage: "photo.stack")
+                            }
                         }
 
                         if item.type == .image {

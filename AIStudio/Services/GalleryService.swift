@@ -71,7 +71,9 @@ actor GalleryService {
                 type: type,
                 filePath: fileURL.path,
                 thumbnailPath: nil,
-                metadata: metadata
+                metadata: metadata,
+                // The file's date, so "Newest First" means something (it used to be the scan time for every item).
+                createdAt: (try? fileURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
             )
             results.append(item)
         }

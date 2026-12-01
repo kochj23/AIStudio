@@ -18,6 +18,16 @@ class GalleryViewModel: ObservableObject {
     @Published var searchText: String = ""
     @Published var isLoading: Bool = false
     @Published var sortOrder: SortOrder = .newest
+    @Published var filter = GalleryFilter()
+    /// When set, the grid shows images similar to this one, most similar first.
+    @Published private(set) var similarTo: MediaItem?
+    @Published private(set) var isSearchingSimilar = false
+    private var similarRanking: [String: Float] = [:]
+    private let similarity: ImageSimilarityIndex
+
+    init(similarity: ImageSimilarityIndex = .shared) {
+        self.similarity = similarity
+    }
 
     private let galleryService = GalleryService()
 
@@ -47,6 +57,11 @@ class GalleryViewModel: ObservableObject {
             result = result.filter { $0.type == filterType }
         }
 
+        // Filter by generation settings
+        if filter.isActive {
+            result = result.filter { filter.matches($0.metadata) }
+        }
+
         // Filter by search text
         if !searchText.isEmpty {
             let query = searchText.lowercased()
@@ -68,8 +83,47 @@ class GalleryViewModel: ObservableObject {
             result.sort { $0.fileName > $1.fileName }
         }
 
+        // Similar-image mode: only the ranked neighbours, most similar first.
+        if similarTo != nil {
+            result = result.filter { similarRanking[$0.filePath] != nil }
+            result.sort { similarRanking[$0.filePath, default: .infinity] < similarRanking[$1.filePath, default: .infinity] }
+        }
+
         filteredItems = result
     }
+
+    // MARK: - Similar images
+
+    func findSimilar(to item: MediaItem) {
+        guard item.type == .image else { return }
+        isSearchingSimilar = true
+        let candidates = items.filter { $0.type == .image }.map(\.filePath)
+        Task {
+            await showSimilar(to: item, candidates: candidates)
+            isSearchingSimilar = false
+        }
+    }
+
+    func showSimilar(to item: MediaItem, candidates: [String]) async {
+        do {
+            let ranked = try await similarity.similar(to: item.filePath, among: candidates)
+            similarRanking = Dictionary(ranked.map { ($0.path, $0.distance) }, uniquingKeysWith: { a, _ in a })
+            similarTo = item
+            applyFilters()
+        } catch {
+            logError("Similar-image search failed: \(error.localizedDescription)", category: "Gallery")
+        }
+    }
+
+    func clearSimilar() {
+        similarTo = nil
+        similarRanking = [:]
+        applyFilters()
+    }
+
+    var models: [String] { GalleryFilter.distinct(items) { GalleryFilter.value($0, GalleryFilter.modelKeys) } }
+    var samplers: [String] { GalleryFilter.distinct(items) { GalleryFilter.value($0, GalleryFilter.samplerKeys) } }
+    var sizes: [String] { GalleryFilter.distinct(items, GalleryFilter.size) }
 
     func deleteSelected() {
         guard let item = selectedItem else { return }
