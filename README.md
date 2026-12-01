@@ -21,6 +21,17 @@ Written by Jordan Koch ([@kochj23](https://github.com/kochj23)).
 
 ---
 
+<!-- watch-it-play:start -->
+## See it in action
+
+A narrated tour of AI Studio (Nova's AI voice; all data on screen is synthetic sample data).
+
+**[AI Studio: local AI images, chat and audio on a Mac](https://www.youtube.com/watch?v=J-HNdIBNbUc)**
+
+<a href="https://www.youtube.com/watch?v=J-HNdIBNbUc"><img src="https://img.youtube.com/vi/J-HNdIBNbUc/hqdefault.jpg" width="640" alt="AI Studio: local AI images, chat and audio on a Mac"></a>
+
+<!-- watch-it-play:end -->
+
 ## Architecture
 
 ```mermaid
