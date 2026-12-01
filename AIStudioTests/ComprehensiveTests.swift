@@ -203,8 +203,10 @@ final class LLMBackendTypeUnitTests: XCTestCase {
 
     // MARK: Test 22
     func testLLMBackendTypeAllCases() {
-        // auto, ollama, mlx, tinyllm, tinychat, openwebui, novagateway, openrouter, openai
-        XCTAssertEqual(NovaAIBackend.allCases.count, 9)
+        // auto, local (ollama, mlx, tinyllm, tinychat, openwebui, novagateway) and cloud
+        // (openrouter, openai, anthropic, gemini, xai, mistral, deepseek, meta) — NovaAIKit 1.x has 15.
+        XCTAssertEqual(NovaAIBackend.allCases.count, 15)
+        XCTAssertTrue(NovaAIBackend.allCases.contains(.anthropic))
     }
 
     // MARK: Test 23
