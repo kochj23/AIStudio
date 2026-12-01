@@ -103,7 +103,7 @@ final class ModelTests: XCTestCase {
     // MARK: - Chat backends (NovaAIKit)
 
     func testLLMBackendTypeAllCases() {
-        XCTAssertEqual(NovaAIBackend.allCases.count, 9)
+        XCTAssertEqual(NovaAIBackend.allCases.count, 15)
         XCTAssertEqual(NovaAIBackend.selectable.first, .auto)
     }
 

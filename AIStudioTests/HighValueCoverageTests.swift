@@ -40,20 +40,21 @@ final class GenerationQueueLogicTests: XCTestCase {
         XCTAssertFalse(queue.isProcessing, "Paused queue must not auto-start processing")
     }
 
-    func testEnqueueEnforcesFiftyItemCap() {
+    func testEnqueueEnforcesItemCap() {
         let queue = makePausedQueue()
+        XCTAssertEqual(queue.maxQueueSize, 500, "big enough for an overnight grid")
         for i in 0..<queue.maxQueueSize {
             XCTAssertTrue(queue.enqueue(prompt: "item \(i)"), "First \(queue.maxQueueSize) must be accepted")
         }
-        XCTAssertEqual(queue.queue.count, 50)
-        XCTAssertFalse(queue.enqueue(prompt: "overflow"), "51st item must be rejected")
-        XCTAssertEqual(queue.queue.count, 50, "Queue must not grow past cap")
+        XCTAssertEqual(queue.queue.count, 500)
+        XCTAssertFalse(queue.enqueue(prompt: "overflow"), "501st item must be rejected")
+        XCTAssertEqual(queue.queue.count, 500, "Queue must not grow past cap")
     }
 
     func testRemoveOnlyAffectsPendingItems() {
         let queue = makePausedQueue()
-        queue.enqueue(prompt: "a")
-        queue.enqueue(prompt: "b")
+        _ = queue.enqueue(prompt: "a")
+        _ = queue.enqueue(prompt: "b")
 
         let firstId = queue.queue[0].id
         queue.remove(id: firstId)
@@ -68,9 +69,9 @@ final class GenerationQueueLogicTests: XCTestCase {
 
     func testMoveUpAndMoveDownReorderPendingItems() {
         let queue = makePausedQueue()
-        queue.enqueue(prompt: "a")
-        queue.enqueue(prompt: "b")
-        queue.enqueue(prompt: "c")
+        _ = queue.enqueue(prompt: "a")
+        _ = queue.enqueue(prompt: "b")
+        _ = queue.enqueue(prompt: "c")
 
         let idB = queue.queue[1].id
         queue.moveUp(id: idB)
@@ -82,9 +83,9 @@ final class GenerationQueueLogicTests: XCTestCase {
 
     func testMoveBoundariesAreNoOps() {
         let queue = makePausedQueue()
-        queue.enqueue(prompt: "a")
-        queue.enqueue(prompt: "b")
-        queue.enqueue(prompt: "c")
+        _ = queue.enqueue(prompt: "a")
+        _ = queue.enqueue(prompt: "b")
+        _ = queue.enqueue(prompt: "c")
 
         let firstId = queue.queue[0].id
         queue.moveUp(id: firstId) // already at top
@@ -97,10 +98,10 @@ final class GenerationQueueLogicTests: XCTestCase {
 
     func testStatusCountsAndClearFinished() {
         let queue = makePausedQueue()
-        queue.enqueue(prompt: "a")
-        queue.enqueue(prompt: "b")
-        queue.enqueue(prompt: "c")
-        queue.enqueue(prompt: "d")
+        _ = queue.enqueue(prompt: "a")
+        _ = queue.enqueue(prompt: "b")
+        _ = queue.enqueue(prompt: "c")
+        _ = queue.enqueue(prompt: "d")
 
         queue.queue[0].status = .completed
         queue.queue[1].status = .failed
@@ -118,8 +119,8 @@ final class GenerationQueueLogicTests: XCTestCase {
 
     func testClearAllEmptiesQueueAndStopsProcessing() {
         let queue = makePausedQueue()
-        queue.enqueue(prompt: "a")
-        queue.enqueue(prompt: "b")
+        _ = queue.enqueue(prompt: "a")
+        _ = queue.enqueue(prompt: "b")
 
         queue.clearAll()
         XCTAssertTrue(queue.queue.isEmpty)
@@ -215,20 +216,20 @@ final class PromptHistoryFilterTests: XCTestCase {
 
     private var savedEntries: [PromptEntry] = []
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         // Snapshot the singleton's in-memory entries. Tests only assign `entries`
         // directly (never call record/delete/clearAll), so nothing is written to disk.
         savedEntries = PromptHistory.shared.entries
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         let history = PromptHistory.shared
         history.entries = savedEntries
         history.searchText = ""
         history.filterTag = nil
         history.sortOrder = .newest
-        super.tearDown()
+        try await super.tearDown()
     }
 
     private func makeEntry(

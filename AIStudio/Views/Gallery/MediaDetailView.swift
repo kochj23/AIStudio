@@ -13,8 +13,10 @@ struct MediaDetailView: View {
     let item: MediaItem
     let onDelete: () -> Void
     let onReveal: () -> Void
+    var onFindSimilar: (() -> Void)? = nil
 
     @State private var showDeleteConfirm = false
+    @State private var showInpaint = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -57,6 +59,18 @@ struct MediaDetailView: View {
                             Label("Reveal", systemImage: "folder")
                         }
 
+                        if item.type == .image, let onFindSimilar {
+                            Button(action: onFindSimilar) {
+                                Label("Find Similar", systemImage: "photo.stack")
+                            }
+                        }
+
+                        if item.type == .image {
+                            Button { showInpaint = true } label: {
+                                Label("Inpaint / Outpaint…", systemImage: "paintbrush.pointed")
+                            }
+                        }
+
                         Spacer()
 
                         Button(role: .destructive, action: { showDeleteConfirm = true }) {
@@ -66,6 +80,10 @@ struct MediaDetailView: View {
                 }
                 .padding()
             }
+        }
+        .sheet(isPresented: $showInpaint) {
+            InpaintCanvasView(imageURL: URL(fileURLWithPath: item.filePath), prompt: item.metadata["prompt"] ?? "")
+                .frame(minWidth: 860, minHeight: 600)
         }
         .alert("Delete this file?", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) { onDelete() }

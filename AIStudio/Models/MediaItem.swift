@@ -32,13 +32,13 @@ struct MediaItem: Identifiable, Codable, Sendable {
     let metadata: [String: String]
     let createdAt: Date
 
-    init(type: MediaType, filePath: String, thumbnailPath: String? = nil, metadata: [String: String] = [:]) {
+    init(type: MediaType, filePath: String, thumbnailPath: String? = nil, metadata: [String: String] = [:], createdAt: Date = Date()) {
         self.id = UUID()
         self.type = type
         self.filePath = filePath
         self.thumbnailPath = thumbnailPath
         self.metadata = metadata
-        self.createdAt = Date()
+        self.createdAt = createdAt
     }
 
     var fileName: String {

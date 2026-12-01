@@ -3,7 +3,7 @@
 ![Build](https://github.com/kochj23/AIStudio/actions/workflows/build.yml/badge.svg)
 ![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-2.5.0-orange)
+![Version](https://img.shields.io/badge/version-2.6.0-orange)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-blueviolet)
 ![AI](https://img.shields.io/badge/AI-NovaAIKit%201.0-purple)
 
@@ -12,10 +12,13 @@ your own Mac, and refine prompts with an AI chat assistant that works with any l
 AI at all.
 
 - **Images**: Automatic1111, ComfyUI (with ControlNet), SwarmUI and MLX native, with queue, prompt library and A/B comparison
-- **Video**: AnimateDiff through ComfyUI, frames combined to MP4
+- **Batch**: prompt × seed × model grids, saved ComfyUI workflows as one-click presets, overnight queue
+- **Inpaint / outpaint**: paint a mask over any gallery image and regenerate just that region, or extend the canvas
+- **Video**: image-to-video with LTX-Video, AnimateDiff text-to-video, and narrated slideshows (prompt → script →
+  images + voice + music → MP4)
 - **Audio**: 6 MLX TTS engines, voice cloning, speech-to-text, music generation
 - **Chat**: prompt-craft assistant on [NovaAIKit](https://github.com/kochj23/NovaAIKit) (9 backends, Auto failover, built-in offline answers)
-- **Gallery**, **WidgetKit widgets** and a loopback **status API**
+- **Gallery** with find-similar-image search and seed/settings filters, **WidgetKit widgets** and a loopback **status API**
 
 Written by Jordan Koch ([@kochj23](https://github.com/kochj23)).
 
@@ -43,7 +46,11 @@ graph TB
 
     subgraph Media["Media generation"]
         BackendMgr[BackendManager<br/>health checks + selection]
-        Queue[GenerationQueue<br/>FIFO, 50 items]
+        Queue[GenerationQueue<br/>FIFO, 500 items, persisted,<br/>scheduled start]
+        Batch[BatchGrid + WorkflowPresetStore<br/>WorkflowSanitizer]
+        Workflows[ComfyUI workflows<br/>LTXVideoWorkflow · InpaintWorkflow]
+        Story[Story chain<br/>StoryScript · Narrator · SlideshowAssembler]
+        Similar[ImageSimilarityIndex<br/>Vision feature prints]
         History[PromptHistory]
         A1111[Automatic1111]
         ComfyUI[ComfyUI<br/>REST + WebSocket]
@@ -58,9 +65,18 @@ graph TB
     end
 
     Images --> BackendMgr --> A1111 & ComfyUI & SwarmUI & Daemon
+    Images --> Batch --> Queue
     Queue --> BackendMgr
+    Queue --> Workflows
     Images --> History
     Videos --> ComfyUI
+    Videos --> Workflows --> ComfyUI
+    Videos --> Story
+    Story --> AppAI
+    Story --> BackendMgr
+    Story --> Daemon
+    Gallery --> Workflows
+    Gallery --> Similar
     Audio --> Daemon
     Chat --> ChatAI --> AppAI --> Kit
     Settings --> AppAI
@@ -92,6 +108,24 @@ sequenceDiagram
     end
 ```
 
+### Narrated slideshow flow
+
+```mermaid
+flowchart LR
+    T[Topic] --> S{Use AI on?}
+    S -- yes --> AI[AppAI writes the script<br/>narration | image prompt]
+    S -- "no / AI down" --> Sen[Each sentence<br/>becomes a scene]
+    AI --> E[Editable script]
+    Sen --> E
+    E --> Img[Active image backend<br/>one still per scene]
+    E --> V{MLX voice?}
+    V -- "yes (daemon up)" --> K[Kokoro TTS]
+    V -- "no / daemon down" --> M[macOS voice]
+    E -.optional.-> Mu[MusicGen bed]
+    Img & K & M & Mu --> A[SlideshowAssembler<br/>AVFoundation]
+    A --> MP4[MP4 in the videos folder]
+```
+
 ---
 
 ## Features
@@ -108,13 +142,50 @@ sequenceDiagram
 Model picker with auto-detection per backend. SafeTensors-only enforcement (`.ckpt`, `.bin`, `.pt` blocked).
 Steps, CFG, sampler, dimensions, seed and batch size. Auto-save into date folders with metadata JSON.
 
-**Queue and prompt history**: up to 50 queued prompts (pause, resume, reorder, cancel); a persistent prompt
-library with search, tags, favorites and de-duplication. **Comparison**: side-by-side with synchronized zoom, or a
+**Queue and prompt history**: up to 500 queued generations (pause, resume, reorder, cancel). Pending work is
+saved to Application Support and restored *paused* after a relaunch, so nothing starts behind your back. A
+persistent prompt library with search, tags, favorites and de-duplication.
+
+**Batch** (Images tab → Batch…):
+
+- **Grids**: one prompt per line × seeds (`1, 2, 42`, ranges like `100-103`, or `random 4`) × any number of
+  checkpoints. The whole grid is queued or nothing is; each image records its model in its metadata.
+- **Workflow presets**: import a ComfyUI workflow exported with *Workflow → Export (API)*; it becomes a one-click
+  preset. Put `{{prompt}}`, `{{negative}}` and `{{seed}}` where AIStudio should fill in values (a field that is
+  exactly `{{seed}}` becomes a number).
+- **Overnight**: hold the queue and start it at a set time (01:00 by default). While it runs the Mac is kept from
+  idle-sleeping.
+
+Imported workflows are treated as untrusted. AIStudio refuses UI-format files, anything over 2 MB or 400 nodes,
+broken links, node types that run code or touch the network or arbitrary files (`exec`, `eval`, `python`,
+`script`, `shell`, `command`, `http`, `url`, `download`, text/file save and load nodes), and inputs that look like
+absolute, home-relative or `..` paths. Before every run it checks that each node type exists on the server.
+
+**Inpaint / outpaint** (Gallery → image → Inpaint / Outpaint…): paint over the area to change (brush, eraser,
+undo), and/or add up to 1024 px on any side, then describe what should appear. It runs on ComfyUI core nodes
+(`LoadImageMask`, `ImagePadForOutpaint`, `MaskComposite`, `GrowMask`, `InpaintModelConditioning`,
+`ImageCompositeMasked`): only the masked area and the new border change, and every other pixel is pasted back
+untouched. The result lands in the gallery, and you can keep editing it. **Comparison**: side-by-side with synchronized zoom, or a
 slider overlay.
 
 ### Video
 
-AnimateDiff through ComfyUI, frames combined to MP4 with AVAssetWriter. Frame count, FPS and resolution.
+Three modes in the Videos tab:
+
+- **Image → Video (LTX-Video)**: pick a start image and describe the motion. Runs Lightricks LTX-Video through
+  ComfyUI's built-in LTXV nodes (`LTXVImgToVideo`, `LTXVConditioning`, `LTXVScheduler`, `SamplerCustomAdvanced`).
+  It needs `ltx-video-2b-v0.9.5.safetensors` in `ComfyUI/models/checkpoints` and `t5xxl_fp16.safetensors` in
+  `models/text_encoders` (or `clip`). AIStudio checks for both first and says exactly what's missing. Sizes are
+  snapped to multiples of 32 and frame counts to 8·n + 1. Measured on an M-series Studio: 17 frames at 512×320,
+  12 steps, in 88 s, including loading the model from cold.
+- **Text → Video (AnimateDiff)**: frame count, FPS and resolution.
+- **Narrated Slideshow**: a topic becomes a script, one scene per line `narration | image prompt`. The script is
+  written by the AI backend (NovaAIKit), or, with AI off, each sentence becomes a scene. Edit the script, then
+  Build: the active image backend draws each scene, MLX TTS (Kokoro) or the built-in macOS voice narrates it, an
+  optional MusicGen bed plays underneath at low volume, and AVFoundation assembles the MP4. A 2-scene test video
+  (5.3 s) took 39 s with ComfyUI SDXL and the macOS voice.
+
+Frames are combined to MP4 with AVAssetWriter.
 
 ### Audio suite
 
@@ -149,7 +220,12 @@ pick **Auto** or a specific backend instead. AIStudio never shipped Google/Azure
 
 ### Gallery, widgets, API
 
-- **Gallery**: browse, filter by type, search by prompt, sort by date, metadata panel, reveal in Finder, delete
+- **Gallery**: browse, filter by type, search by prompt, sort by date, metadata panel, reveal in Finder, delete.
+  **Filters** on the settings saved with each image: exact seed, model, sampler, size and minimum steps.
+  **Find Similar** ranks the gallery by visual similarity to the selected image. It uses on-device image
+  embeddings from Vision's feature print (`VNGenerateImageFeaturePrintRequest`), cached per file version in
+  Application Support. These are not CLIP embeddings: CLIP would need a separate model download and a tokenizer,
+  and only adds text-to-image search, which the prompt search already covers for generated images.
 - **WidgetKit**: small, medium and large widgets with image-backend and AI-backend status and recent generations
 - **Local API**: port **37425**, loopback only: `GET /api/status`, `GET /api/ping`
 
@@ -223,6 +299,10 @@ Release packaging (Developer ID, notarization, DMG): `./scripts/release.sh <vers
 - **stdout isolation** protects the daemon's JSON protocol
 - **SecureLogger** redacts API keys, tokens and PII
 - **Path traversal prevention**: `../`, symlinks and a 4096-byte cap are checked
+- **ComfyUI workflows are untrusted input**: imported presets are validated (API format, size and node caps, no
+  code-execution, network or file-access node types, no path-shaped inputs), then re-validated and checked
+  against the server's node list before every run
+- **Local state files** (queue, presets, similarity cache) are written with 0600 permissions
 - **No telemetry**: the app talks only to the servers you configure
 
 ---
@@ -242,6 +322,19 @@ cd AIStudio/Python && python -m pytest tests     # Python daemon tests
 | HighValueCoverageTests | Generation queue, SafeTensors guard, prompt history filtering |
 | SecurityUtilsTests, SecureLoggerTests | Input validation, path traversal, redaction |
 | FileOrganizerTests, ImageUtilsTests, RetryHandlerTests | Output layout, image validation, backoff |
+| ImageToVideoTests | LTX-Video request snapping, workflow graph wiring, pre-flight messages, ComfyUI execution errors |
+| BatchGridTests, WorkflowSanitizerTests, BatchQueueTests | Grid expansion and seed parsing, workflow validation and placeholder filling, preset storage, queue persistence, scheduling |
+| InpaintTests | Mask rendering (orientation, eraser, coverage), view-to-image mapping, request limits, workflow graph, payload |
+| StoryScriptTests, StoryChainAITests, SlideshowAssemblerTests | Script parsing, AI / AI-off / AI-down scripting, macOS narration, MP4 assembly (duration, tracks, size) |
+| GalleryFilterTests, ImageSimilarityTests | Settings filters, nearest-neighbour ranking, feature-print cache, the gallery's similar mode |
+| ComfyUIIntegrationTests | **Opt-in** end-to-end runs against a real ComfyUI: inpaint, outpaint, LTX image-to-video, a workflow preset, and a narrated slideshow |
+
+Run the end-to-end tests against your own ComfyUI (they need the SDXL and LTX-Video models):
+
+```bash
+TEST_RUNNER_AISTUDIO_COMFY=1 xcodebuild test -project AIStudio.xcodeproj -scheme AIStudio \
+  -destination 'platform=macOS' -only-testing:AIStudioTests/ComfyUIIntegrationTests
+```
 
 No test touches the real Keychain or a real AI server: NovaAIKit runs with in-memory keys/settings and a stub
 `URLProtocol`.
@@ -254,6 +347,7 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 
 | Version | Highlights |
 |---|---|
+| 2.6.0 | LTX-Video image-to-video, batch grids, ComfyUI workflow presets, overnight queue, inpaint/outpaint canvas, narrated slideshows, find-similar and settings filters in the gallery |
 | 2.5.0 | AI migrated to NovaAIKit 1.0.0: 9 backends, Auto failover, built-in offline assistant, Keychain-only keys, status indicator |
 | 2.4.0 | Multi-model load balancing, OpenRouter frontier models (superseded by 2.5.0) |
 | 2.3.2 | Prompt injection fix, SafeTensors enforcement |

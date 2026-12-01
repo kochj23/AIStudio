@@ -340,10 +340,11 @@ actor ComfyUIService: ImageBackendProtocol {
 
             let data = try await get("/history/\(promptId)")
             guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let promptHistory = json[promptId] as? [String: Any],
-                  let outputs = promptHistory["outputs"] as? [String: Any] else {
+                  let promptHistory = json[promptId] as? [String: Any] else {
                 continue
             }
+            if let failure = Self.executionError(in: promptHistory) { throw BackendError.backendSpecific(failure) }
+            guard let outputs = promptHistory["outputs"] as? [String: Any] else { continue }
 
             // Find the SaveImage node output
             for (_, nodeOutput) in outputs {
@@ -423,6 +424,85 @@ actor ComfyUIService: ImageBackendProtocol {
         }
 
         return name
+    }
+
+    /// The error ComfyUI recorded for a failed prompt (history → status → messages), or nil.
+    static func executionError(in history: [String: Any]) -> String? {
+        guard let status = history["status"] as? [String: Any], status["status_str"] as? String == "error" else { return nil }
+        for message in status["messages"] as? [[Any]] ?? [] where message.first as? String == "execution_error" {
+            let info = message.count > 1 ? message[1] as? [String: Any] ?? [:] : [:]
+            let node = info["node_type"] as? String ?? "a node"
+            let text = (info["exception_message"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return "ComfyUI failed in \(node): \(text.prefix(300))"
+        }
+        return "ComfyUI reported an execution error."
+    }
+
+    // MARK: - Generic workflow execution
+
+    /// Every node type the server knows (GET /object_info).
+    func availableNodeTypes() async throws -> Set<String> {
+        let data = try await get("/object_info")
+        return Set((try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]).keys)
+    }
+
+    /// The choices ComfyUI offers for one input of one node (e.g. CLIPLoader.clip_name).
+    func options(node: String, input: String) async throws -> [String] {
+        let data = try await get("/object_info/\(node)")
+        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let info = json[node] as? [String: Any], let inputs = info["input"] as? [String: Any] else { return [] }
+        let all = (inputs["required"] as? [String: Any] ?? [:]).merging(inputs["optional"] as? [String: Any] ?? [:]) { a, _ in a }
+        return (all[input] as? [Any])?.first as? [String] ?? []
+    }
+
+    /// Uploads an input image and returns the server-side name to reference in a LoadImage node.
+    func upload(_ data: Data, prefix: String = "aistudio") async throws -> String {
+        try await uploadImage(data, filename: "\(prefix)_\(UUID().uuidString).png")
+    }
+
+    /// Queues an API-format workflow and waits (up to `timeout` seconds) for its saved images, in output order.
+    func execute(workflow: [String: Any], timeout: Int = 300) async throws -> [GeneratedImage] {
+        let body = try JSONSerialization.data(withJSONObject: ["prompt": workflow, "client_id": clientId])
+        let response = try await post("/prompt", body: body)
+        guard let json = try? JSONSerialization.jsonObject(with: response) as? [String: Any],
+              let promptId = json["prompt_id"] as? String else {
+            throw BackendError.decodingFailed("No prompt_id in response")
+        }
+        return try await pollForImages(promptId: promptId, maxAttempts: timeout)
+    }
+
+    // MARK: - Image to Video (LTX-Video)
+
+    /// Animates `image` with LTX-Video. Checks the server first and says exactly what's missing.
+    func imageToVideo(_ request: LTXVideoRequest, image: Data) async throws -> (frames: [GeneratedImage], seed: Int) {
+        let r = request.normalized()
+        async let nodes = availableNodeTypes()
+        async let checkpoints = options(node: "CheckpointLoaderSimple", input: "ckpt_name")
+        async let encoders = options(node: "CLIPLoader", input: "clip_name")
+        let missing = LTXVideoWorkflow.missing(nodes: try await nodes, checkpoints: try await checkpoints,
+                                               textEncoders: try await encoders, request: r)
+        guard missing.isEmpty else { throw BackendError.backendSpecific(missing.joined(separator: "\n")) }
+        let name = try await upload(image, prefix: "ltxv_start")
+        let seed = r.seed < 0 ? Int.random(in: 0...Int(Int32.max)) : r.seed
+        // Video takes minutes, not seconds: allow up to an hour.
+        let frames = try await execute(workflow: LTXVideoWorkflow.build(r, imageName: name, seed: seed), timeout: 3600)
+        return (frames, seed)
+    }
+
+    // MARK: - Inpaint / Outpaint
+
+    /// Regenerates the white area of `mask` (same pixel size as `image`) and any outpaint padding.
+    func inpaint(_ request: InpaintRequest, image: Data, mask: Data) async throws -> (images: [GeneratedImage], seed: Int) {
+        let r = request.normalized()
+        let checkpoints = try await options(node: "CheckpointLoaderSimple", input: "ckpt_name")
+        guard checkpoints.contains(r.checkpoint) else {
+            throw BackendError.backendSpecific("Checkpoint \(r.checkpoint) is not installed in ComfyUI.")
+        }
+        let imageName = try await upload(image, prefix: "inpaint_image")
+        let maskName = try await upload(mask, prefix: "inpaint_mask")
+        let seed = r.seed < 0 ? Int.random(in: 0...Int(Int32.max)) : r.seed
+        let images = try await execute(workflow: InpaintWorkflow.build(r, imageName: imageName, maskName: maskName, seed: seed), timeout: 900)
+        return (images, seed)
     }
 
     // MARK: - ControlNet Support

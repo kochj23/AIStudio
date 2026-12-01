@@ -118,7 +118,6 @@ final class FileOrganizerTests: XCTestCase {
             return
         }
 
-        let tempBase = NSTemporaryDirectory() + "aistudio_test_\(UUID().uuidString)"
         let path = try FileOrganizer.saveGeneratedImage(
             pngData,
             prompt: "test image",
